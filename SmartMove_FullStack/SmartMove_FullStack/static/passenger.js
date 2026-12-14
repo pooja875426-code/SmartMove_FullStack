@@ -1,0 +1,14 @@
+const socket = io();
+const map = L.map('map').setView([13.05,80.20],11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+const busMarkers = new Map(); let passengerMarker=null, passengerLocation=null, busData=[];
+const busIcon=L.divIcon({className:'',html:'<div style="font-size:27px">🚌</div>',iconSize:[30,30],iconAnchor:[15,15]});
+function renderBuses(list){busData=list;document.getElementById('busCount').textContent=list.filter(b=>b.active && b.last_update_seconds<45).length;
+ list.forEach(b=>{if(b.latitude==null||b.longitude==null)return;let p=[b.latitude,b.longitude];if(busMarkers.has(b.bus_number))busMarkers.get(b.bus_number).setLatLng(p);else busMarkers.set(b.bus_number,L.marker(p,{icon:busIcon}).addTo(map).bindPopup(`<b>${b.bus_number}</b><br>${b.route_name}`));});
+ if(passengerLocation)loadEtas();}
+async function refresh(){try{let r=await fetch('/api/buses');renderBuses(await r.json());}catch(e){console.error(e)}}
+async function loadEtas(){let el=document.getElementById('busList');try{let r=await fetch(`/api/eta?lat=${passengerLocation.lat}&lon=${passengerLocation.lon}`);let data=await r.json();if(!data.length){el.innerHTML='<div class="empty">No active buses are sharing GPS right now.</div>';return;}el.innerHTML=data.map(b=>`<div class="bus-card"><div><strong>${b.bus_number}</strong><small>${b.route_name}<br>${b.distance_km} km away</small></div><div class="eta">${b.eta_minutes} min<small style="display:block">estimated</small></div></div>`).join('');}catch(e){el.textContent='Could not load bus arrival estimates.'}}
+document.getElementById('locate').onclick=()=>{let s=document.getElementById('locationStatus');if(!navigator.geolocation){s.textContent='Geolocation is not supported by this browser.';return;}s.textContent='Getting your location…';navigator.geolocation.getCurrentPosition(pos=>{passengerLocation={lat:pos.coords.latitude,lon:pos.coords.longitude};if(passengerMarker)passengerMarker.setLatLng([passengerLocation.lat,passengerLocation.lon]);else passengerMarker=L.circleMarker([passengerLocation.lat,passengerLocation.lon],{radius:9,color:'#315efb',fillOpacity:1}).addTo(map).bindPopup('Your location');map.setView([passengerLocation.lat,passengerLocation.lon],14);s.textContent='Your location is available. Finding nearby buses…';loadEtas();},err=>{s.textContent='Location permission failed: '+err.message;},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});};
+document.getElementById('refresh').onclick=refresh;
+socket.on('bus_update',b=>{let old=busData.filter(x=>x.bus_number!==b.bus_number);renderBuses([...old,b]);});
+refresh();setInterval(refresh,10000);

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartMove | Live Bus Tracking</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body>
+<header class="top"><a class="brand" href="/">🚌 SmartMove</a><nav><a class="active" href="/">Passenger</a><a href="/operator">Operator / Driver</a></nav></header>
+<main class="wrap">
+<section class="hero"><div><span class="eyebrow">SMART PUBLIC TRANSPORT</span><h1>Your journey,<br><em>smarter.</em></h1><p>Find nearby buses, follow live GPS positions and check estimated arrival times.</p><button id="locate" class="primary">◎ Use my current location</button><p id="locationStatus" class="hint">Allow location access to calculate nearby bus ETAs.</p></div><div class="hero-card"><div class="metric"><strong id="busCount">0</strong><span>Active buses</span></div><div class="metric"><strong>LIVE</strong><span>GPS updates</span></div><div class="metric"><strong>24/7</strong><span>Journey access</span></div></div></section>
+<section class="content"><div class="section-head"><div><span class="eyebrow">LIVE NETWORK</span><h2>Bus tracking map</h2></div><button class="secondary" id="refresh">Refresh</button></div><div id="map"></div>
+<div class="two"><section class="panel"><h3>Nearest buses</h3><p class="muted">Results are sorted by estimated arrival after you share your location.</p><div id="busList" class="bus-list"><div class="empty">Share your location to find nearby buses.</div></div></section>
+<section class="panel"><h3>How it works</h3><div class="step"><b>01</b><div><strong>Share location</strong><p>Your browser provides your current GPS position.</p></div></div><div class="step"><b>02</b><div><strong>Find a live bus</strong><p>SmartMove checks buses currently sharing GPS.</p></div></div><div class="step"><b>03</b><div><strong>View estimated arrival</strong><p>See approximate distance and arrival time.</p></div></div></section></div></section>
+<footer>SmartMove · Live location is shared only with your permission.</footer></main>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="{{ url_for('static', filename='passenger.js') }}"></script>
+</body></html>
